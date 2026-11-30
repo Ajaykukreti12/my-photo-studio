@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Studio Print Suite - Photo Editor, Passport Photos &amp; ID Card Printing</title>
+<meta name="description" content="Edit photos, make passport size photos, prepare form photos and signatures, and print ID cards. Files never leave your device.">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mut:#6b6a64;--line:#dedbd2;--acc:#1f5eff;--accink:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#222221;--ink:#f1efe8;--mut:#a09e95;--line:#3a3935;--acc:#6b95ff;--accink:#0b1020;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161615;--card:#222221;--ink:#f1efe8;--mut:#a09e95;--line:#3a3935;--acc:#6b95ff;--accink:#0b1020;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.4rem;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 18px;font-size:.92rem}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.grid{grid-template-columns:340px 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h2{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+label{display:block;font-size:.85rem;margin:10px 0 4px}
+select,input[type=number]{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:.95rem}
+input[type=range]{width:100%}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 12px;border-radius:9px;font-size:.9rem;cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;cursor:pointer;color:var(--mut)}
+.drop:hover{border-color:var(--acc)}
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px}
+#view{width:100%;max-width:320px;height:auto;border:1px solid var(--line);border-radius:6px;touch-action:none;cursor:grab;background:#fff}
+.swatch{display:flex;gap:8px;align-items:center}
+.swatch button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.swatch button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.hint{font-size:.8rem;color:var(--mut)}
+#sheetImg{max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
+.chk{display:flex;gap:8px;align-items:center;font-size:.88rem;margin-top:10px}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:8px;margin:0 0 16px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-size:.95rem;cursor:pointer}
+.tabs button.on{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+.slot{flex:1;min-width:0;text-align:center}
+.slot canvas{width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;touch-action:none;cursor:grab;margin-top:4px}
+#mSheet{max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
+@page{margin:0}
+@media print{body *{visibility:hidden}#mSheet,#mSheet *,#pSheet{visibility:visible}#mSheet,#pSheet{position:absolute;left:0;top:0;width:100%;border:none}}
+
+:root{--bg:#f3f5f9;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--acc:#2563eb;--accink:#fff;--side:#0f172a;--sideink:#cbd5e1;--sh:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1120;--card:#141c2e;--ink:#e6ebf5;--mut:#94a3b8;--line:#243049;--acc:#5b8cff;--accink:#08111f;--side:#080d19;--sh:none}}
+:root[data-theme="dark"]{--bg:#0b1120;--card:#141c2e;--ink:#e6ebf5;--mut:#94a3b8;--line:#243049;--acc:#5b8cff;--accink:#08111f;--side:#080d19;--sh:none}
+body{font-size:15px}
+.app{display:flex;min-height:100vh}
+.side{width:248px;flex:none;background:var(--side);color:var(--sideink);display:flex;flex-direction:column;padding:16px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;color:#fff;font-weight:700;padding:4px 8px 14px}
+.ic{width:18px;height:18px;flex:none}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side nav button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.side nav button:hover:not(:disabled){background:rgba(255,255,255,.08)}
+.side nav button.on{background:var(--acc);color:#fff}
+.side nav button:disabled{opacity:.5;cursor:default}
+.side nav i{margin-left:auto;font-style:normal;font-size:.66rem;background:rgba(255,255,255,.12);padding:2px 7px;border-radius:99px}
+.grp{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:#64748b;padding:14px 10px 4px}
+.sfoot{margin-top:auto;font-size:.74rem;color:#64748b;padding:14px 8px 0}
+.mainCol{flex:1;min-width:0}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--bg);border-bottom:1px solid var(--line)}
+.top h1{font-size:1.1rem;margin:0;flex:1}
+.icon-btn{border:1px solid var(--line);background:var(--card);color:var(--ink);width:38px;height:38px;border-radius:10px;display:grid;place-items:center;cursor:pointer}
+#menuBtn{display:none}
+.content{max-width:1040px;margin:0 auto;padding:20px}
+.card{box-shadow:var(--sh)}
+.btn{border-radius:10px}
+.hero{background:linear-gradient(135deg,var(--acc),#7c3aed);color:#fff;border-radius:16px;padding:26px 24px}
+.hero h2{margin:0 0 6px;font-size:1.45rem}
+.hero p{margin:0 0 16px;opacity:.92;max-width:560px}
+.hero .row{flex-wrap:wrap}.hero .row>*{flex:0 1 auto}
+.hero .btn{background:#fff;color:#1e293b;border-color:#fff}
+.hero .btn.pri{background:#0f172a;color:#fff;border-color:#0f172a}
+.sec{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:26px 0 10px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.tool{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink);font:inherit;cursor:pointer;box-shadow:var(--sh)}
+.tool:hover:not(:disabled){border-color:var(--acc)}
+.tool:disabled{opacity:.62;cursor:default}
+.tool b{font-size:.98rem}.tool span{color:var(--mut);font-size:.85rem}
+.tool .ic{width:22px;height:22px;color:var(--acc)}
+.badge{align-self:flex-start;font-style:normal;font-size:.68rem;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mut);margin-top:4px}
+.badge.ok{background:rgba(22,163,74,.12);border-color:transparent;color:#16a34a}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:99px;cursor:pointer;font:inherit}
+.scrim{display:none}
+.grid{grid-template-columns:1fr}
+@media(min-width:1180px){.grid{grid-template-columns:340px 1fr}}
+@media(max-width:899px){
+.side{position:fixed;left:0;top:0;bottom:0;z-index:40;transform:translateX(-100%);transition:transform .2s;height:auto}
+.side.open{transform:none}
+.scrim.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30}
+#menuBtn{display:grid}
+.top{padding:10px 14px}.content{padding:14px}
+.hero{padding:20px 18px}
+}
+.slot .btn{font-size:.82rem;padding:8px 6px;white-space:nowrap}
+.ewrap{width:100%;max-height:68vh;overflow:auto;border:1px solid var(--line);border-radius:8px;background:repeating-conic-gradient(rgba(128,128,128,.15) 0 25%,transparent 0 50%) 0 0/16px 16px}
+.ewrap canvas{display:block;margin:0 auto;width:100%}
+.tb{display:flex;gap:6px;flex-wrap:wrap;width:100%}.tb .btn{flex:1 1 auto;padding:7px 10px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.chip a{cursor:pointer;margin-left:6px}
+#pSheet{max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
+#itab table{width:100%;border-collapse:collapse;font-size:.9rem}#itab td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}#itab td:first-child{color:var(--mut);width:46%}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></symbol>
+<symbol id="i-id" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M13 10h5M13 14h5"/></symbol>
+<symbol id="i-sl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></symbol>
+<symbol id="i-pdf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+<symbol id="i-rc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2V2z"/><path d="M8 8h8M8 12h8"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+<symbol id="i-crop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+</defs></svg>
+<div class="app">
+<aside id="side" class="side">
+<div class="brand"><svg class="ic"><use href="#i-img"/></svg><span>Studio Print Suite</span></div>
+<nav>
+<button data-nav="dash" class="on"><svg class="ic"><use href="#i-home"/></svg>Dashboard</button>
+<div class="grp">Photo</div>
+<button data-nav="pass"><svg class="ic"><use href="#i-img"/></svg>Passport Photo</button>
+<button data-nav="edit"><svg class="ic"><use href="#i-sl"/></svg>Photo Editor</button>
+<button data-nav="form"><svg class="ic"><use href="#i-crop"/></svg>Form Photo &amp; Signature</button>
+<button disabled><svg class="ic"><use href="#i-cut"/></svg>Background Remover<i>Soon</i></button>
+<div class="grp">Printing</div>
+<button data-nav="id"><svg class="ic"><use href="#i-id"/></svg>ID Card Layout</button>
+<button data-nav="print"><svg class="ic"><use href="#i-print"/></svg>Photo Print Layouts</button>
+<button disabled><svg class="ic"><use href="#i-pdf"/></svg>PDF Tools<i>Soon</i></button>
+<div class="grp">Utilities</div>
+<button data-nav="info"><svg class="ic"><use href="#i-info"/></svg>Image Info &amp; DPI</button>
+<div class="grp">Business</div>
+<button disabled><svg class="ic"><use href="#i-rc"/></svg>Print Jobs &amp; Receipts<i>Soon</i></button>
+</nav>
+<div class="sfoot">Your files are processed in your browser and are never uploaded.</div>
+</aside>
+<div id="scrim" class="scrim"></div>
+<div class="mainCol">
+<header class="top"><button id="menuBtn" class="icon-btn" aria-label="Open menu"><svg class="ic"><use href="#i-menu"/></svg></button><h1 id="pageTitle">Dashboard</h1><button id="themeBtn" class="icon-btn" aria-label="Switch light or dark theme"><svg class="ic"><use href="#i-moon"/></svg></button></header>
+<main class="content">
+<section id="vDash">
+<div class="hero"><h2>Welcome to Studio Print Suite</h2><p>Prepare passport photos and print-ready ID card pages in a few clicks. Everything runs on your device, so customer files stay private.</p><div class="row hbtn"><button class="btn pri" data-go="pass">Make passport photos</button><button class="btn" data-go="id">Print ID card front / back</button></div></div>
+<h2 class="sec">Recently used</h2><div id="recent" class="hint"></div>
+<h2 class="sec">Printing shortcuts</h2>
+<div class="cards"><button class="tool" data-go="id" data-id="aadhaar"><svg class="ic"><use href="#i-id"/></svg><b>Aadhaar Card</b><span>Front and back on one A4 page</span><em class="badge ok">Available</em></button><button class="tool" data-go="id" data-id="pan"><svg class="ic"><use href="#i-id"/></svg><b>PAN Card</b><span>Front and back on one A4 page</span><em class="badge ok">Available</em></button><button class="tool" data-go="id" data-id="voter"><svg class="ic"><use href="#i-id"/></svg><b>Voter ID Card</b><span>Front and back on one A4 page</span><em class="badge ok">Available</em></button><button class="tool" data-go="id" data-id="dl"><svg class="ic"><use href="#i-id"/></svg><b>Driving Licence</b><span>Front and back on one A4 page</span><em class="badge ok">Available</em></button></div>
+<h2 class="sec">Photo tools</h2>
+<div class="cards"><button class="tool" data-go="pass"><svg class="ic"><use href="#i-img"/></svg><b>Passport Photo Maker</b><span>35×45 mm, 2×2 in, custom sizes and sheets</span><em class="badge ok">Available</em></button><button class="tool" data-go="edit"><svg class="ic"><use href="#i-sl"/></svg><b>Photo Editor</b><span>Crop, resize, adjust, filters, undo and redo</span><em class="badge ok">Available</em></button><button class="tool" data-go="form"><svg class="ic"><use href="#i-crop"/></svg><b>Form Photo &amp; Signature</b><span>Resize to exact pixels and a KB limit</span><em class="badge ok">Available</em></button><button class="tool" disabled><svg class="ic"><use href="#i-cut"/></svg><b>Background Remover</b><span>Remove or replace backgrounds</span><em class="badge">Coming soon</em></button></div>
+<h2 class="sec">Printing tools</h2>
+<div class="cards"><button class="tool" data-go="id"><svg class="ic"><use href="#i-id"/></svg><b>ID Card Layout</b><span>Front and back at actual card size</span><em class="badge ok">Available</em></button><button class="tool" data-go="print"><svg class="ic"><use href="#i-print"/></svg><b>Photo Print Layouts</b><span>Passport, stamp, 4×6, 5×7, A4 sheets</span><em class="badge ok">Available</em></button><button class="tool" disabled><svg class="ic"><use href="#i-pdf"/></svg><b>PDF Tools</b><span>Merge, split, compress and convert</span><em class="badge">Coming soon</em></button></div>
+<h2 class="sec">Utilities</h2>
+<div class="cards"><button class="tool" data-go="info"><svg class="ic"><use href="#i-info"/></svg><b>Image Info &amp; DPI Checker</b><span>Size, resolution and print quality</span><em class="badge ok">Available</em></button></div>
+<h2 class="sec">Business tools</h2>
+<div class="cards"><button class="tool" disabled><svg class="ic"><use href="#i-rc"/></svg><b>Print Jobs &amp; Receipts</b><span>Orders, billing and daily reports</span><em class="badge">Coming soon</em></button></div>
+</section>
+
+<div id="vEdit" class="grid" hidden>
+<div>
+<div class="card"><h2>1. Photo</h2>
+<div class="drop" id="edrop">Click to choose a photo or drop it here<br><span class="hint">JPG / PNG / WEBP</span></div>
+<input type="file" id="efile" accept="image/*" hidden>
+<div class="row" style="margin-top:10px"><button class="btn" id="eUndo" disabled>↶ Undo</button><button class="btn" id="eRedo" disabled>↷ Redo</button></div>
+<div class="row" style="margin-top:8px"><button class="btn" id="eCrop" disabled>✂ Crop</button><button class="btn" id="eReset" disabled>↺ Original</button></div>
+</div>
+<div class="card" style="margin-top:16px"><h2>2. Adjust</h2>
+<label>Brightness</label><input type="range" id="eb" min="50" max="150" value="100">
+<label>Contrast</label><input type="range" id="ec" min="50" max="150" value="100">
+<label>Saturation</label><input type="range" id="es" min="0" max="200" value="100">
+<label>Sharpness</label><input type="range" id="esh" min="0" max="100" value="0">
+<label>Filter</label><select id="ef"><option value="none">None</option><option value="bw">Black &amp; white</option><option value="sepia">Sepia</option><option value="vivid">Vivid</option><option value="warm">Warm</option><option value="cool">Cool</option></select>
+<div class="row" style="margin-top:10px"><button class="btn" id="eAuto" disabled>✨ Auto enhance</button><button class="btn" id="eApply" disabled>Apply</button></div>
+<hr>
+<div class="tb"><button class="btn" id="eRL" disabled>⟲ Left</button><button class="btn" id="eRR" disabled>⟳ Right</button><button class="btn" id="eFH" disabled>⇄ Flip</button><button class="btn" id="eFV" disabled>⇅ Flip</button></div>
+<button class="btn" id="eRed" disabled style="width:100%;margin-top:8px">Red-eye fix</button>
+<hr>
+<div class="row"><div><label>Width (px)</label><input type="number" id="ew" min="1" max="10000"></div><div><label>Height (px)</label><input type="number" id="eh" min="1" max="10000"></div></div>
+<label class="chk"><input type="checkbox" id="elock" checked> Keep aspect ratio</label>
+<button class="btn" id="eRz" disabled style="width:100%;margin-top:8px">Apply resize</button>
+</div>
+</div>
+<div>
+<div class="card stage"><h2 style="align-self:flex-start">Preview</h2>
+<div class="tb"><button class="btn" id="eZo">−</button><button class="btn" id="eZf">Fit</button><button class="btn" id="eZi">+</button><button class="btn" id="eCmp">Hold to see original</button></div>
+<div class="ewrap"><canvas id="ev" width="300" height="200"></canvas></div>
+<div class="hint" id="einfo">No photo loaded</div>
+</div>
+<div class="card" style="margin-top:16px"><h2>3. Export</h2>
+<div class="row"><div><label>Format</label><select id="efmt"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option></select></div><div><label>Quality <span id="eqv">90</span></label><input type="range" id="eq" min="40" max="100" value="90"></div></div>
+<label>Max file size in KB (optional, JPG / WEBP)</label><input type="number" id="ekb" min="5" placeholder="e.g. 200">
+<button class="btn pri" id="edl" disabled style="width:100%;margin-top:12px">Download</button><p class="hint" id="eout"></p>
+</div>
+</div>
+</div>
+
+<div id="vPrint" class="grid" hidden>
+<div>
+<div class="card"><h2>1. Photos</h2>
+<div class="drop" id="pdrop">Click to choose one or more photos<br><span class="hint">With several photos, they repeat in order across the sheet</span></div>
+<input type="file" id="pfile" accept="image/*" multiple hidden>
+<div id="pthumbs" class="chips" style="margin-top:10px"></div></div>
+<div class="card" style="margin-top:16px"><h2>2. Layout</h2>
+<label>Photo size</label>
+<select id="psize"><option value="35,45">Passport 35×45 mm</option><option value="50.8,50.8">2×2 in (50.8×50.8 mm)</option><option value="20,25">Stamp size 20×25 mm</option><option value="63.5,88.9">Wallet 2.5×3.5 in</option><option value="101.6,152.4">4×6 in</option><option value="127,177.8">5×7 in</option><option value="210,297">A4 full page</option><option value="custom">Custom size</option></select>
+<div class="row" id="pcust" hidden><div><label>Width (mm)</label><input type="number" id="pw" value="35"></div><div><label>Height (mm)</label><input type="number" id="ph" value="45"></div></div>
+<div class="row"><div><label>Paper</label><select id="ppap"><option value="210,297">A4</option><option value="297,420">A3</option><option value="148,210">A5</option><option value="215.9,279.4">Letter</option><option value="215.9,355.6">Legal</option><option value="101.6,152.4">4×6 in</option><option value="127,177.8">5×7 in</option></select></div><div><label>Gap (mm)</label><input type="number" id="pgap" value="2" min="0" max="30"></div></div>
+<div class="row"><div><label>Copies (0 = fill page)</label><input type="number" id="pcop" value="0" min="0"></div><div><label>Fit</label><select id="pfit"><option value="cover">Fill (crop edges)</option><option value="contain">Whole photo</option></select></div></div>
+<label class="chk"><input type="checkbox" id="pcut" checked> Show cut lines</label>
+<button class="btn pri" id="pmk" disabled style="width:100%;margin-top:12px">Generate sheet</button>
+</div>
+</div>
+<div><div class="card"><h2>Sheet preview</h2>
+<div class="row" style="margin-bottom:10px"><button class="btn" id="pjpg" disabled>Download JPG</button><button class="btn" id="ppdf" disabled>Download PDF</button><button class="btn" id="pprt" disabled>Print</button></div>
+<p class="hint" id="pinfo"></p><img id="pSheet" alt="" hidden></div></div>
+</div>
+
+<div id="vForm" class="grid" hidden>
+<div>
+<div class="card"><h2>1. Photo or signature</h2>
+<div class="drop" id="fdrop">Click to choose a file or drop it here<br><span class="hint">JPG / PNG / WEBP</span></div>
+<input type="file" id="ffile" accept="image/*" hidden>
+<div class="row" style="margin-top:10px"><button class="btn" id="fcrop" disabled>✂ Crop</button><button class="btn" id="forig" disabled>↺ Original</button></div></div>
+<div class="card" style="margin-top:16px"><h2>2. Required size</h2>
+<label>Preset</label>
+<select id="fpre"><option value="200,230,50,p">Photo 200×230 px, max 50 KB</option><option value="413,531,100,p">Photo 3.5×4.5 cm, max 100 KB</option><option value="140,60,20,s">Signature 140×60 px, max 20 KB</option><option value="472,236,50,s">Signature 4×2 cm, max 50 KB</option><option value="240,240,50,p">Square 240×240 px, max 50 KB</option><option value="custom">Custom</option></select>
+<div id="fcust" hidden><div class="row"><div><label>Width (px)</label><input type="number" id="fw" value="200" min="10"></div><div><label>Height (px)</label><input type="number" id="fh" value="230" min="10"></div></div>
+<div class="row"><div><label>Max KB</label><input type="number" id="fkb" value="50" min="5"></div><div><label>Type</label><select id="fkind"><option value="p">Photo</option><option value="s">Signature</option></select></div></div></div>
+<label>Fit</label><select id="ffit"><option value="cover">Fill (crop edges)</option><option value="contain">Whole image (white padding)</option></select>
+<div id="fsig"><label class="chk"><input type="checkbox" id="ftrim" checked> Trim blank margins (signature)</label><label class="chk"><input type="checkbox" id="fclean" checked> Whiten paper and darken ink (signature)</label></div>
+<p class="hint">Presets are common examples. Always use the exact size and file limit given in your form instructions.</p>
+</div>
+</div>
+<div><div class="card stage"><h2 style="align-self:flex-start">Result</h2>
+<canvas id="fprev" width="200" height="230" style="max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff"></canvas>
+<div class="hint" id="fres">Choose a file to start.</div>
+<button class="btn pri" id="fdl" disabled style="width:100%;max-width:320px">Download JPG</button></div></div>
+</div>
+
+<div id="vInfo" class="grid" hidden>
+<div><div class="card"><h2>Image file</h2>
+<div class="drop" id="idrop">Click to choose an image or drop it here<br><span class="hint">Nothing is uploaded</span></div>
+<input type="file" id="ifile" accept="image/*" hidden>
+<label>Planned print width (cm)</label><input type="number" id="ipw" value="10.2" min="1" step="0.1">
+<p class="hint">Used to calculate the effective DPI of your image at that print width.</p></div></div>
+<div><div class="card"><h2>Details</h2><div id="itab" class="hint">Choose an image to see its size, resolution and print quality.</div></div></div>
+</div>
+<div id="cm" hidden style="position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))">
+    <div style="color:#fff;font-size:.9rem;text-align:center">Drag the corners or edges to set the crop area. Drag inside the box to move it.</div>
+    <canvas id="cc" style="touch-action:none;max-width:100%;border-radius:4px"></canvas>
+    <div class="row" style="max-width:420px;width:100%"><button class="btn" id="ccAll">Select all</button><button class="btn" id="ccNo">Cancel</button><button class="btn pri" id="ccOk">Apply crop</button></div>
+  </div>
+  
+  <div id="tabMerge" hidden>
+    <div style="display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+      <div class="card">
+        <h2>1. Upload Front and Back</h2>
+        <div class="row" style="align-items:flex-start" id="slots"></div>
+        <p class="hint">Drag inside each box to position the card. Zoom 1 fills the box; lower values show the whole card. Files stay in your browser.</p>
+      </div>
+      <div class="card">
+        <h2>2. Print settings</h2>
+        <label>Card size</label>
+        <select id="mpre"><option value="aadhaar">Aadhaar Card (85.6×54 mm)</option><option value="pan">PAN Card (85.6×54 mm)</option><option value="voter">Voter ID Card (85.6×54 mm)</option><option value="dl">Driving Licence (85.6×54 mm)</option><option value="id1">Other ID-1 card (85.6×54 mm)</option><option value="custom">Custom size</option></select>
+        <div class="row" id="mcust" hidden><div><label>Width (mm)</label><input type="number" id="mw" value="85.6" step="0.1"></div><div><label>Height (mm)</label><input type="number" id="mh" value="54" step="0.1"></div></div>
+        <div class="row"><div><label>Layout</label><select id="mlay"><option value="v">Top and bottom</option><option value="h">Side by side</option></select></div><div><label>Paper</label><select id="mpap"><option value="a4">A4</option><option value="4x6">4×6 in</option></select></div></div>
+        <div class="row"><div><label>Gap (mm)</label><input type="number" id="mgap" value="8" min="0" max="40"></div><div><label>Look</label><select id="mlook"><option value="o">Original</option><option value="g">Black &amp; white</option><option value="s">Scan look (B&amp;W + sharp)</option></select></div></div>
+        <label class="chk"><input type="checkbox" id="mcut" checked> Show cut line (border)</label>
+        <button class="btn pri" id="mmk" style="width:100%;margin-top:12px" disabled>Generate page</button>
+        <div class="row" style="margin-top:8px"><button class="btn" id="mjpg" disabled>Download JPG</button><button class="btn" id="mpdf" disabled>Download PDF</button><button class="btn" id="mprt" disabled>Print</button></div>
+        <p class="hint" id="minfo"></p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px"><h2>Page preview</h2><img id="mSheet" alt="" hidden></div>
+  </div>
+  <div id="tabPass" class="grid" hidden>
+    <div>
+      <div class="card">
+        <h2>1. Photo</h2>
+        <div class="drop" id="drop">Click to choose a photo or drop it here<br><span class="hint">JPG / PNG / WEBP</span></div>
+        <input type="file" id="file" accept="image/*" hidden>
+        <h2 style="margin-top:16px">2. Size</h2>
+        <select id="preset">
+          <option value="35,45">India passport / visa, 35×45 mm</option>
+          <option value="51,51">US passport / visa, 51×51 mm (2×2 in)</option>
+          <option value="25,35">PAN card, 25×35 mm</option>
+          <option value="20,25">Stamp size, 20×25 mm</option>
+          <option value="33,48">Schengen / UK style, 33×48 mm</option>
+          <option value="custom">Custom size</option>
+        </select>
+        <div class="row" id="customRow" hidden>
+          <div><label>Width (mm)</label><input type="number" id="cw" value="35" min="10" max="100"></div>
+          <div><label>Height (mm)</label><input type="number" id="ch" value="45" min="10" max="100"></div>
+        </div>
+        <label>Background</label>
+        <div class="swatch" id="bgs">
+          <button data-c="#ffffff" class="on" style="background:#fff" aria-label="White"></button>
+          <button data-c="#3b6fd4" style="background:#3b6fd4" aria-label="Blue"></button>
+          <button data-c="#d9d9d9" style="background:#d9d9d9" aria-label="Grey"></button>
+          <input type="color" id="bgc" value="#ffffff" aria-label="Custom colour" style="width:34px;height:30px;border:none;background:none;padding:0">
+        </div>
+        <div class="hint" style="margin-top:6px">Background colour is visible only in empty areas around the photo (when you zoom out).</div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>3. Edit</h2>
+        <div class="row"><button class="btn" id="autoEnh" disabled>✨ Auto enhance</button><button class="btn" id="autoFace" disabled>🎯 Auto center face</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn" id="cropP" disabled>✂ Crop photo</button><button class="btn" id="origP" disabled>↺ Original photo</button></div>
+        <div class="hint" id="aiMsg" style="margin-top:6px"></div>
+        <label>Zoom <span id="zv"></span></label><input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
+        <label>Straighten</label><input type="range" id="angle" min="-15" max="15" step="0.1" value="0">
+        <label>Brightness</label><input type="range" id="bri" min="50" max="150" value="100">
+        <label>Contrast</label><input type="range" id="con" min="50" max="150" value="100">
+        <label>Saturation</label><input type="range" id="sat" min="0" max="200" value="100">
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="rotL">⟲ 90°</button>
+          <button class="btn" id="rotR">⟳ 90°</button>
+          <button class="btn" id="flip">Flip</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="bw"> Black &amp; white</label>
+        <label class="chk"><input type="checkbox" id="guide" checked> Show face guide (not included in download)</label>
+        <button class="btn" id="reset" style="margin-top:12px;width:100%">Reset edits</button>
+      </div>
+    </div>
+    <div>
+      <div class="card stage">
+        <h2 style="align-self:flex-start">Preview</h2>
+        <canvas id="view" width="420" height="540"></canvas>
+        <div class="hint">Drag to reposition. Scroll or use the Zoom slider to resize.</div>
+        <div class="row" style="width:100%;max-width:320px">
+          <button class="btn pri" id="dl1" disabled>Download photo</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Print sheet</h2>
+        <div class="row">
+          <div><label>Paper</label>
+            <select id="paper"><option value="4x6">4×6 in (photo paper)</option><option value="a4">A4</option></select></div>
+          <div><label>Gap (mm)</label><input type="number" id="gap" value="2" min="0" max="10"></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn pri" id="mk" disabled>Generate sheet</button>
+          <button class="btn" id="dl2" disabled>Download JPG</button>
+          <button class="btn" id="dl3" disabled>Download PDF</button>
+        </div>
+        <p class="hint" id="sheetInfo"></p>
+        <img id="sheetImg" alt="" hidden>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var DPI=300,mm=function(v){return Math.round(v/25.4*DPI)};
+var S={img:null,zoom:1,ox:0,oy:0,quarter:0,flip:1,bg:'#ffffff'};
+var view=$('view'),vctx=view.getContext('2d');
+function dims(){
+  var v=$('preset').value;
+  if(v==='custom'){return [Math.max(10,+$('cw').value||35),Math.max(10,+$('ch').value||45)]}
+  return v.split(',').map(Number);
+}
+function px(){var d=dims();return [mm(d[0]),mm(d[1])]}
+function filt(){
+  return 'brightness('+$('bri').value+'%) contrast('+$('con').value+'%) saturate('+($('bw').checked?0:$('sat').value)+'%)';
+}
+function paint(ctx,W,H){
+  ctx.fillStyle=S.bg;ctx.fillRect(0,0,W,H);
+  if(!S.img)return;
+  var iw=S.img.naturalWidth,ih=S.img.naturalHeight;
+  var rw=S.quarter%2?ih:iw,rh=S.quarter%2?iw:ih;
+  var base=Math.max(W/rw,H/rh),sc=base*S.zoom;
+  ctx.save();
+  ctx.filter=filt();
+  ctx.translate(W/2+S.ox*W,H/2+S.oy*H);
+  ctx.rotate((S.quarter*90+(+$('angle').value))*Math.PI/180);
+  ctx.scale(sc*S.flip,sc);
+  ctx.drawImage(S.img,-iw/2,-ih/2);
+  ctx.restore();
+}
+function render(){
+  var p=px(),W=p[0],H=p[1],s=420/W;
+  view.width=420;view.height=Math.round(H*s);
+  vctx.setTransform(s,0,0,s,0,0);
+  paint(vctx,W,H);
+  vctx.setTransform(1,0,0,1,0,0);
+  if(S.img&&$('guide').checked){
+    var w=view.width,h=view.height;
+    vctx.save();vctx.strokeStyle='rgba(255,60,60,.85)';vctx.lineWidth=2;vctx.setLineDash([6,5]);
+    vctx.beginPath();vctx.ellipse(w/2,h*0.44,w*0.27,h*0.30,0,0,Math.PI*2);vctx.stroke();
+    vctx.beginPath();vctx.moveTo(0,h*0.44);vctx.lineTo(w,h*0.44);vctx.stroke();
+    vctx.restore();
+  }
+  $('zv').textContent=S.zoom.toFixed(2)+'×';
+}
+function load(f){
+  if(!f)return;
+  var im=new Image();
+  im.onload=function(){S.img=im;S.orig=im;resetPos();$('drop').innerHTML='Photo loaded ✓<br><span class="hint">Click to choose another photo</span>';
+    ['dl1','mk','autoEnh','autoFace','cropP','origP'].forEach(function(i){$(i).disabled=false});render()};
+  im.onerror=function(){alert('This photo could not be opened. Try a JPG or PNG (convert iPhone HEIC photos to JPG first).')};
+  var rd=new FileReader();rd.onload=function(){im.src=rd.result};rd.onerror=im.onerror;rd.readAsDataURL(f);
+}
+function resetPos(){S.zoom=1;S.ox=0;S.oy=0;S.quarter=0;S.flip=1;$('zoom').value=1;$('angle').value=0}
+$('drop').onclick=function(){$('file').click()};
+$('file').onchange=function(e){load(e.target.files[0])};
+$('drop').ondragover=function(e){e.preventDefault()};
+$('drop').ondrop=function(e){e.preventDefault();load(e.dataTransfer.files[0])};
+$('preset').onchange=function(){$('customRow').hidden=$('preset').value!=='custom';render()};
+['cw','ch','bri','con','sat','angle','bw','guide'].forEach(function(i){$(i).oninput=render});
+$('zoom').oninput=function(){S.zoom=+$('zoom').value;render()};
+$('rotL').onclick=function(){S.quarter=(S.quarter+3)%4;render()};
+$('rotR').onclick=function(){S.quarter=(S.quarter+1)%4;render()};
+$('flip').onclick=function(){S.flip*=-1;render()};
+$('reset').onclick=function(){resetPos();$('bri').value=100;$('con').value=100;$('sat').value=100;$('bw').checked=false;render()};
+function setBg(c){S.bg=c;document.querySelectorAll('#bgs button').forEach(function(b){b.classList.toggle('on',b.dataset.c===c)});render()}
+document.querySelectorAll('#bgs button').forEach(function(b){b.onclick=function(){setBg(b.dataset.c)}});
+$('bgc').oninput=function(){setBg($('bgc').value)};
+var drag=null;
+view.onpointerdown=function(e){if(!S.img)return;drag={x:e.clientX,y:e.clientY,ox:S.ox,oy:S.oy};view.setPointerCapture(e.pointerId);view.style.cursor='grabbing'};
+view.onpointermove=function(e){if(!drag)return;var r=view.getBoundingClientRect();S.ox=drag.ox+(e.clientX-drag.x)/r.width;S.oy=drag.oy+(e.clientY-drag.y)/r.height;render()};
+view.onpointerup=view.onpointercancel=function(){drag=null;view.style.cursor='grab'};
+view.addEventListener('wheel',function(e){if(!S.img)return;e.preventDefault();S.zoom=Math.min(4,Math.max(1,S.zoom*(e.deltaY<0?1.05:0.95)));$('zoom').value=S.zoom;render()},{passive:false});
+function single(){
+  var p=px(),c=document.createElement('canvas');c.width=p[0];c.height=p[1];
+  paint(c.getContext('2d'),p[0],p[1]);return c;
+}
+function toBlob(c,cb){c.toBlob(cb,'image/jpeg',0.95)}
+function save(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},1500)}
+$('dl1').onclick=function(){toBlob(single(),function(b){save(b,'passport-photo.jpg')})};
+var sheetCanvas=null;
+$('mk').onclick=function(){
+  var one=single(),pw=one.width,ph=one.height,gap=mm(+$('gap').value||0);
+  var paper=$('paper').value==='a4'?[mm(210),mm(297)]:[mm(101.6),mm(152.4)];
+  var SW=paper[0],SH=paper[1],m=mm(4);
+  var cols=Math.floor((SW-2*m+gap)/(pw+gap)),rows=Math.floor((SH-2*m+gap)/(ph+gap));
+  var info=$('sheetInfo');
+  if(cols<1||rows<1){info.textContent='The photo does not fit on this paper size.';return}
+  var c=document.createElement('canvas');c.width=SW;c.height=SH;var x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,SW,SH);
+  var gw=cols*pw+(cols-1)*gap,gh=rows*ph+(rows-1)*gap,sx=Math.round((SW-gw)/2),sy=Math.round((SH-gh)/2);
+  x.strokeStyle='#bbb';x.lineWidth=2;
+  for(var r=0;r<rows;r++)for(var k=0;k<cols;k++){
+    var px0=sx+k*(pw+gap),py0=sy+r*(ph+gap);
+    x.drawImage(one,px0,py0);x.strokeRect(px0,py0,pw,ph);
+  }
+  sheetCanvas=c;
+  var img=$('sheetImg');img.src=c.toDataURL('image/jpeg',0.9);img.hidden=false;
+  info.textContent=(cols*rows)+' photos ('+cols+'×'+rows+') on one sheet. When printing, choose 100% / "Actual size".';
+  $('dl2').disabled=false;$('dl3').disabled=false;
+};
+$('dl2').onclick=function(){if(sheetCanvas)toBlob(sheetCanvas,function(b){save(b,'passport-photo-sheet.jpg')})};
+function baked(img,q,fl){var iw=img.naturalWidth,ih=img.naturalHeight,r=q%2,c=document.createElement('canvas');c.width=r?ih:iw;c.height=r?iw:ih;var x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(q*Math.PI/2);x.scale(fl,1);x.drawImage(img,-iw/2,-ih/2);return c}
+function openCrop(src,cb){
+  var W=src.width,H=src.height,k=Math.min((innerWidth-24)/W,(innerHeight*.62)/H,1),dw=Math.max(40,Math.round(W*k)),dh=Math.max(40,Math.round(H*k)),cv=$('cc'),x=cv.getContext('2d'),MIN=20,mode=null,st0=null;
+  cv.width=dw;cv.height=dh;
+  var r={x1:Math.round(dw*.08),y1:Math.round(dh*.08),x2:Math.round(dw*.92),y2:Math.round(dh*.92)};
+  var cl=function(v,a,b){return Math.min(b,Math.max(a,v))};
+  function hp(){var mx=(r.x1+r.x2)/2,my=(r.y1+r.y2)/2;return [['nw',r.x1,r.y1],['n',mx,r.y1],['ne',r.x2,r.y1],['e',r.x2,my],['se',r.x2,r.y2],['s',mx,r.y2],['sw',r.x1,r.y2],['w',r.x1,my]]}
+  function draw(){
+    x.clearRect(0,0,dw,dh);x.drawImage(src,0,0,dw,dh);
+    x.fillStyle='rgba(0,0,0,.55)';
+    x.fillRect(0,0,dw,r.y1);x.fillRect(0,r.y2,dw,dh-r.y2);x.fillRect(0,r.y1,r.x1,r.y2-r.y1);x.fillRect(r.x2,r.y1,dw-r.x2,r.y2-r.y1);
+    x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(r.x1,r.y1,r.x2-r.x1,r.y2-r.y1);
+    x.fillStyle='#1f5eff';hp().forEach(function(h){x.fillRect(h[1]-6,h[2]-6,12,12)});
+  }
+  function pos(e){var b=cv.getBoundingClientRect();return [(e.clientX-b.left)*dw/b.width,(e.clientY-b.top)*dh/b.height]}
+  cv.onpointerdown=function(e){
+    var p=pos(e),best=null,bd=24;
+    hp().forEach(function(h){var d=Math.hypot(h[1]-p[0],h[2]-p[1]);if(d<bd){bd=d;best=h[0]}});
+    if(best)mode=best;
+    else if(p[0]>r.x1&&p[0]<r.x2&&p[1]>r.y1&&p[1]<r.y2)mode='move';
+    else mode='new';
+    st0={p:p,r:{x1:r.x1,y1:r.y1,x2:r.x2,y2:r.y2}};
+    cv.setPointerCapture(e.pointerId);
+  };
+  cv.onpointermove=function(e){
+    if(!mode)return;var p=pos(e),o=st0.r,a=st0.p;
+    if(mode==='move'){var w=o.x2-o.x1,h=o.y2-o.y1,nx=cl(o.x1+p[0]-a[0],0,dw-w),ny=cl(o.y1+p[1]-a[1],0,dh-h);r.x1=nx;r.x2=nx+w;r.y1=ny;r.y2=ny+h}
+    else if(mode==='new'){r.x1=cl(Math.min(a[0],p[0]),0,dw);r.x2=cl(Math.max(a[0],p[0]),0,dw);r.y1=cl(Math.min(a[1],p[1]),0,dh);r.y2=cl(Math.max(a[1],p[1]),0,dh)}
+    else{
+      if(mode.indexOf('w')>=0)r.x1=cl(p[0],0,r.x2-MIN);
+      if(mode.indexOf('e')>=0)r.x2=cl(p[0],r.x1+MIN,dw);
+      if(mode.indexOf('n')>=0)r.y1=cl(p[1],0,r.y2-MIN);
+      if(mode.indexOf('s')>=0)r.y2=cl(p[1],r.y1+MIN,dh);
+    }
+    draw();
+  };
+  cv.onpointerup=cv.onpointercancel=function(){mode=null;if(r.x2-r.x1<MIN||r.y2-r.y1<MIN){r.x1=0;r.y1=0;r.x2=dw;r.y2=dh;draw()}};
+  $('ccAll').onclick=function(){r.x1=0;r.y1=0;r.x2=dw;r.y2=dh;draw()};
+  $('ccNo').onclick=function(){$('cm').hidden=true};
+  $('ccOk').onclick=function(){
+    var sx=Math.round(r.x1/k),sy=Math.round(r.y1/k),sw=Math.max(1,Math.round((r.x2-r.x1)/k)),sh=Math.max(1,Math.round((r.y2-r.y1)/k));
+    var o=document.createElement('canvas');o.width=sw;o.height=sh;o.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,sw,sh);
+    var im=new Image();im.onload=function(){$('cm').hidden=true;cb(im)};im.src=o.toDataURL('image/jpeg',.95);
+  };
+  $('cm').hidden=false;draw();
+}
+$('cropP').onclick=function(){if(!S.img)return;openCrop(baked(S.img,S.quarter,S.flip),function(im){S.img=im;S.quarter=0;S.flip=1;S.zoom=1;S.ox=0;S.oy=0;$('zoom').value=1;render()})};
+$('origP').onclick=function(){if(!S.orig)return;S.img=S.orig;resetPos();render()};
+var VIEWS={dash:'vDash',pass:'tabPass',id:'tabMerge',edit:'vEdit',print:'vPrint',form:'vForm',info:'vInfo'},TITLES={dash:'Dashboard',pass:'Passport Photo Maker',id:'ID Card Layout',edit:'Photo Editor',print:'Photo Print Layouts',form:'Form Photo & Signature',info:'Image Info & DPI Checker'};
+function go(v){
+  Object.keys(VIEWS).forEach(function(k){$(VIEWS[k]).hidden=k!==v});
+  document.querySelectorAll('[data-nav]').forEach(function(b){b.classList.toggle('on',b.dataset.nav===v)});
+  $('pageTitle').textContent=TITLES[v];
+  $('side').classList.remove('open');$('scrim').classList.remove('show');
+  window.scrollTo(0,0);
+  if(v!=='dash')trackRecent(v);else renderRecent();
+}
+function trackRecent(v){try{var a=JSON.parse(localStorage.getItem('psr_recent')||'[]').filter(function(x){return x!==v});a.unshift(v);localStorage.setItem('psr_recent',JSON.stringify(a.slice(0,4)))}catch(e){}}
+function renderRecent(){
+  var a=[];try{a=JSON.parse(localStorage.getItem('psr_recent')||'[]')}catch(e){}
+  var el=$('recent');el.textContent='';
+  if(!a.length){el.className='hint';el.textContent='Nothing yet. Open a tool and it will appear here.';return}
+  el.className='chips';
+  a.forEach(function(k){var b=document.createElement('button');b.className='chip';b.dataset.go=k;b.textContent=TITLES[k];el.appendChild(b)});
+}
+document.addEventListener('click',function(e){
+  var g=e.target.closest('[data-go]');
+  if(g){if(g.dataset.id){$('mpre').value=g.dataset.id;$('mpre').dispatchEvent(new Event('input'))}go(g.dataset.go);return}
+  var n=e.target.closest('[data-nav]');if(n)go(n.dataset.nav);
+});
+$('menuBtn').onclick=function(){$('side').classList.add('open');$('scrim').classList.add('show')};
+$('scrim').onclick=function(){$('side').classList.remove('open');$('scrim').classList.remove('show')};
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('psr_theme',t)}catch(e){}}
+try{var th=localStorage.getItem('psr_theme');if(th)document.documentElement.setAttribute('data-theme',th)}catch(e){}
+$('themeBtn').onclick=function(){var cur=document.documentElement.getAttribute('data-theme');var dark=cur?cur==='dark':matchMedia('(prefers-color-scheme:dark)').matches;applyTheme(dark?'light':'dark')};
+var M=[],LAB=['Front','Back'],mSheet=null;
+function cardMM(){if($('mpre').value==='custom')return [Math.max(20,+$('mw').value||85.6),Math.max(20,+$('mh').value||54)];return [85.6,54]}
+function paperMM(){return $('mpap').value==='a4'?[210,297]:[101.6,152.4]}
+function lookF(){var v=$('mlook').value;return v==='g'?'grayscale(1)':v==='s'?'grayscale(1) contrast(1.35) brightness(1.08)':'none'}
+function paintSlot(ctx,W,H,st){
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+  if(!st.img)return;
+  var iw=st.img.naturalWidth,ih=st.img.naturalHeight,rw=st.q%2?ih:iw,rh=st.q%2?iw:ih,sc=Math.max(W/rw,H/rh)*st.z;
+  ctx.save();ctx.filter=lookF();
+  ctx.translate(W/2+st.ox*W,H/2+st.oy*H);ctx.rotate(st.q*Math.PI/2);ctx.scale(sc,sc);
+  ctx.drawImage(st.img,-iw/2,-ih/2);ctx.restore();
+}
+function drawSlot(n){
+  var d=cardMM(),W=mm(d[0]),H=mm(d[1]),cv=M[n].cv,s=320/W;
+  cv.width=320;cv.height=Math.round(H*s);
+  var x=cv.getContext('2d');x.setTransform(s,0,0,s,0,0);paintSlot(x,W,H,M[n]);
+}
+[0,1].forEach(function(n){
+  var d=document.createElement('div');d.className='slot';
+  d.innerHTML='<strong style="font-size:.85rem">'+LAB[n]+'</strong><canvas id="mc'+n+'"></canvas><button class="btn" id="mb'+n+'" style="width:100%;margin-top:6px">'+LAB[n]+' – choose photo</button><input type="file" id="mf'+n+'" accept="image/*" hidden><label>Zoom</label><input type="range" id="mz'+n+'" min="0.5" max="4" step="0.01" value="1"><button class="btn" id="mr'+n+'" style="width:100%;margin-top:6px">⟳ Rotate 90°</button><div class="row" style="margin-top:6px"><button class="btn" id="mx'+n+'">✂ Crop</button><button class="btn" id="mo'+n+'">↺ Original</button></div>';
+  $('slots').appendChild(d);
+  var st=M[n]={img:null,z:1,ox:0,oy:0,q:0,cv:$('mc'+n)},cv=st.cv,dr=null;
+  $('mb'+n).onclick=function(){$('mf'+n).click()};
+  $('mf'+n).onchange=function(e){
+    var f=e.target.files[0];if(!f)return;
+    var im=new Image(),rd=new FileReader();
+    im.onload=function(){st.img=im;st.orig=im;st.z=1;st.ox=0;st.oy=0;st.q=0;$('mz'+n).value=1;$('mb'+n).textContent=LAB[n]+' ✓ Change';drawSlot(n);$('mmk').disabled=false;if(mSheet)mBuild()};
+    im.onerror=function(){alert('This photo could not be opened. Try a JPG or PNG.')};
+    rd.onload=function(){im.src=rd.result};rd.readAsDataURL(f);
+  };
+  $('mz'+n).oninput=function(){st.z=+this.value;drawSlot(n);if(mSheet)mBuild()};
+  $('mr'+n).onclick=function(){st.q=(st.q+1)%4;drawSlot(n);if(mSheet)mBuild()};
+  $('mx'+n).onclick=function(){if(!st.img)return;openCrop(baked(st.img,st.q,1),function(im){st.img=im;st.q=0;st.z=1;st.ox=0;st.oy=0;$('mz'+n).value=1;drawSlot(n);if(mSheet)mBuild()})};
+  $('mo'+n).onclick=function(){if(!st.orig)return;st.img=st.orig;st.q=0;st.z=1;st.ox=0;st.oy=0;$('mz'+n).value=1;drawSlot(n);if(mSheet)mBuild()};
+  cv.onpointerdown=function(e){if(!st.img)return;dr={x:e.clientX,y:e.clientY,ox:st.ox,oy:st.oy};cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=function(e){if(!dr)return;var r=cv.getBoundingClientRect();st.ox=dr.ox+(e.clientX-dr.x)/r.width;st.oy=dr.oy+(e.clientY-dr.y)/r.height;drawSlot(n)};
+  cv.onpointerup=cv.onpointercancel=function(){dr=null;if(mSheet)mBuild()};
+});
+function mBuild(){
+  var d=cardMM(),W=mm(d[0]),H=mm(d[1]),p=paperMM(),SW=mm(p[0]),SH=mm(p[1]),g=mm(+$('mgap').value||0),h=$('mlay').value==='h';
+  var gw=h?2*W+g:W,gh=h?H:2*H+g;
+  if(gw>SW||gh>SH){$('minfo').textContent='The cards do not fit on this paper. Change the layout or reduce the size.';mSheet=null;$('mSheet').hidden=true;['mjpg','mpdf','mprt'].forEach(function(i){$(i).disabled=true});return}
+  var c=document.createElement('canvas');c.width=SW;c.height=SH;var x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,SW,SH);
+  var sx=Math.round((SW-gw)/2),sy=Math.round((SH-gh)/2);
+  [0,1].forEach(function(n){
+    var t=document.createElement('canvas');t.width=W;t.height=H;paintSlot(t.getContext('2d'),W,H,M[n]);
+    var X=h?sx+n*(W+g):sx,Y=h?sy:sy+n*(H+g);
+    x.drawImage(t,X,Y);
+    if($('mcut').checked){x.strokeStyle='#999';x.lineWidth=2;x.strokeRect(X,Y,W,H)}
+  });
+  mSheet=c;var im=$('mSheet');im.src=c.toDataURL('image/jpeg',.9);im.hidden=false;
+  ['mjpg','mpdf','mprt'].forEach(function(i){$(i).disabled=false});
+  $('minfo').textContent='Cards ('+d[0]+'×'+d[1]+' mm) at actual size. In the print dialog choose "Actual size / 100%", not "Fit to page". If Print does not open, download the PDF and print it.';
+}
+$('mmk').onclick=mBuild;
+['mpre','mw','mh','mlay','mpap','mgap','mlook','mcut'].forEach(function(i){$(i).oninput=function(){$('mcust').hidden=$('mpre').value!=='custom';drawSlot(0);drawSlot(1);if(mSheet)mBuild()}});
+function pdf(j,w,h,pw,ph){
+  var te=new TextEncoder(),parts=[],off=[],n=0;
+  function add(a){var b=typeof a==='string'?te.encode(a):a;parts.push(b);n+=b.length}
+  function ob(i,body){off[i]=n;add(i+' 0 obj\n');add(body);add('\nendobj\n')}
+  var P=pw.toFixed(2),Q=ph.toFixed(2);
+  add('%PDF-1.4\n');
+  ob(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  ob(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  ob(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+P+' '+Q+'] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+  off[4]=n;add('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+j.length+' >>\nstream\n');add(j);add('\nendstream\nendobj\n');
+  var cs='q '+P+' 0 0 '+Q+' 0 0 cm /Im0 Do Q';
+  ob(5,'<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');
+  var xr=n;add('xref\n0 6\n0000000000 65535 f \n');
+  for(var i=1;i<=5;i++)add(('0000000000'+off[i]).slice(-10)+' 00000 n \n');
+  add('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF');
+  return new Blob(parts,{type:'application/pdf'});
+}
+function dlPdf(c,p,name){c.toBlob(function(b){b.arrayBuffer().then(function(ab){save(pdf(new Uint8Array(ab),c.width,c.height,p[0]/25.4*72,p[1]/25.4*72),name)})},'image/jpeg',.95)}
+$('mjpg').onclick=function(){if(mSheet)mSheet.toBlob(function(b){save(b,'card-front-back.jpg')},'image/jpeg',.95)};
+$('mpdf').onclick=function(){if(mSheet)dlPdf(mSheet,paperMM(),'card-front-back.pdf')};
+$('dl3').onclick=function(){if(sheetCanvas)dlPdf(sheetCanvas,$('paper').value==='a4'?[210,297]:[101.6,152.4],'passport-photo-sheet.pdf')};
+$('mprt').onclick=function(){try{window.print()}catch(e){alert('Print could not open here. Download the PDF and print it instead.')}};
+drawSlot(0);drawSlot(1);
+// ===== Phase 2 shared helpers =====
+function readImg(f,cb){var rd=new FileReader(),im=new Image();im.onload=function(){cb(im,f)};im.onerror=function(){alert('This photo could not be opened. Try a JPG or PNG.')};rd.onload=function(){im.src=rd.result};rd.readAsDataURL(f)}
+function toCv(im){var c=document.createElement('canvas');c.width=im.naturalWidth||im.width;c.height=im.naturalHeight||im.height;c.getContext('2d').drawImage(im,0,0);return c}
+function scaled(c,m){var k=Math.min(1,m/Math.max(c.width,c.height)),p=document.createElement('canvas');p.width=Math.max(1,Math.round(c.width*k));p.height=Math.max(1,Math.round(c.height*k));p.getContext('2d').drawImage(c,0,0,p.width,p.height);return p}
+function flat(c){var o=document.createElement('canvas');o.width=c.width;o.height=c.height;var x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0);return o}
+function blobOf(c,t,q){return new Promise(function(r){c.toBlob(r,t,q)})}
+function kbs(n){return n>=1048576?(n/1048576).toFixed(2)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function esc(t){return String(t).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
+function pick(drop,input,fn){drop.onclick=function(){input.click()};input.onchange=function(){fn(input.files);input.value=''};drop.ondragover=function(e){e.preventDefault()};drop.ondrop=function(e){e.preventDefault();fn(e.dataTransfer.files)}}
+async function fitTarget(c,t,maxKB,allowScale){
+  var cv=c,limit=maxKB*1024;
+  for(var s=0;s<4;s++){
+    var lo=.05,hi=.95,best=null;
+    for(var i=0;i<7;i++){var q=(lo+hi)/2,b=await blobOf(cv,t,q);if(b.size<=limit){best={b:b,q:q};lo=q}else hi=q}
+    if(best)return {blob:best.b,cv:cv,q:best.q};
+    if(!allowScale)break;
+    var low=await blobOf(cv,t,.05),k=Math.min(.9,Math.max(.2,Math.sqrt(limit/low.size)*.92)),n=document.createElement('canvas');
+    n.width=Math.max(1,Math.round(cv.width*k));n.height=Math.max(1,Math.round(cv.height*k));n.getContext('2d').drawImage(cv,0,0,n.width,n.height);cv=n;
+  }
+  return {blob:await blobOf(cv,t,.05),cv:cv,q:.05,over:true};
+}
+// ===== Photo Editor =====
+var E={cur:null,orig:null,hist:[],redo:[],prev:null,op:null,zoom:1,red:false,cmp:false};
+function eP(){return {b:+$('eb').value,c:+$('ec').value,s:+$('es').value,sh:+$('esh').value,f:$('ef').value}}
+function eDef(){var p=eP();return p.b==100&&p.c==100&&p.s==100&&p.sh==0&&p.f==='none'}
+function resetSl(){$('eb').value=100;$('ec').value=100;$('es').value=100;$('esh').value=0;$('ef').value='none'}
+function sharpen(d,a){var w=d.width,h=d.height,s=d.data,o=new Uint8ClampedArray(s);for(var y=1;y<h-1;y++)for(var x=1;x<w-1;x++){var i=(y*w+x)*4;for(var k=0;k<3;k++){var j=i+k,v=5*o[j]-o[j-4]-o[j+4]-o[j-w*4]-o[j+w*4];s[j]=o[j]+(v-o[j])*a}}}
+function adj(src,P){
+  var c=document.createElement('canvas');c.width=src.width;c.height=src.height;var x=c.getContext('2d');x.drawImage(src,0,0);
+  var d=x.getImageData(0,0,c.width,c.height),p=d.data,b=P.b/100,ct=P.c/100,sa=P.s/100,f=P.f;
+  if(f==='vivid'){sa*=1.35;ct*=1.08}
+  for(var i=0;i<p.length;i+=4){
+    var r=(p[i]*b-128)*ct+128,g=(p[i+1]*b-128)*ct+128,bl=(p[i+2]*b-128)*ct+128,y=.299*r+.587*g+.114*bl;
+    if(f==='bw'){r=g=bl=y}else{r=y+(r-y)*sa;g=y+(g-y)*sa;bl=y+(bl-y)*sa}
+    if(f==='sepia'){r=y*1.07+20;g=y*.95+8;bl=y*.78}else if(f==='warm'){r*=1.07;bl*=.93}else if(f==='cool'){r*=.93;bl*=1.07}
+    p[i]=r;p[i+1]=g;p[i+2]=bl;
+  }
+  if(P.sh>0)sharpen(d,P.sh/100);
+  x.putImageData(d,0,0);return c;
+}
+function eBtns(){var h=!!E.cur;['eCrop','eReset','edl','eAuto','eApply','eRL','eRR','eFH','eFV','eRz','eRed'].forEach(function(i){$(i).disabled=!h});$('eUndo').disabled=!E.hist.length;$('eRedo').disabled=!E.redo.length}
+function eRender(){
+  if(!E.cur)return;
+  var src=E.cmp?(E.op=E.op||scaled(E.orig,1100)):(eDef()?E.prev:adj(E.prev,eP())),cv=$('ev');
+  cv.width=src.width;cv.height=src.height;cv.getContext('2d').drawImage(src,0,0);cv.style.width=(E.zoom*100)+'%';
+  $('einfo').textContent=E.cur.width+' \u00d7 '+E.cur.height+' px';
+}
+function eGo(c){E.cur=c;resetSl();E.prev=scaled(c,1100);$('ew').value=c.width;$('eh').value=c.height;eRender();eBtns()}
+function eSet(c,push){if(push&&E.cur){E.hist.push(E.cur);if(E.hist.length>15)E.hist.shift();E.redo=[]}eGo(c)}
+function eBase(){return eDef()?E.cur:adj(E.cur,eP())}
+function eOp(fn){if(!E.cur)return;eSet(fn(eBase()),true)}
+function newCv(w,h){var o=document.createElement('canvas');o.width=w;o.height=h;return o}
+function eRot(d){eOp(function(c){var o=newCv(c.height,c.width),x=o.getContext('2d');x.translate(o.width/2,o.height/2);x.rotate(d*Math.PI/2);x.drawImage(c,-c.width/2,-c.height/2);return o})}
+function eFlip(h){eOp(function(c){var o=newCv(c.width,c.height),x=o.getContext('2d');x.translate(h?c.width:0,h?0:c.height);x.scale(h?-1:1,h?1:-1);x.drawImage(c,0,0);return o})}
+function fixRed(c,cx,cy){var R=Math.max(8,Math.round(c.width*.025)),x=c.getContext('2d'),x0=Math.max(0,cx-R),y0=Math.max(0,cy-R),w=Math.min(c.width-x0,2*R),h=Math.min(c.height-y0,2*R);if(w<1||h<1)return;var d=x.getImageData(x0,y0,w,h),p=d.data;for(var i=0;i<p.length;i+=4){var r=p[i],g=p[i+1],b=p[i+2];if(r>80&&r>1.6*Math.max(g,b))p[i]=(g+b)/2*.9}x.putImageData(d,x0,y0)}
+pick($('edrop'),$('efile'),function(f){if(!f[0])return;readImg(f[0],function(im){E.orig=toCv(im);E.hist=[];E.redo=[];E.op=null;E.zoom=1;eSet(E.orig,false);$('edrop').innerHTML='Photo loaded \u2713<br><span class="hint">Click to choose another photo</span>'})});
+['eb','ec','es','esh','ef'].forEach(function(i){$(i).oninput=eRender});
+$('eApply').onclick=function(){if(E.cur&&!eDef())eSet(eBase(),true)};
+$('eRL').onclick=function(){eRot(-1)};$('eRR').onclick=function(){eRot(1)};$('eFH').onclick=function(){eFlip(true)};$('eFV').onclick=function(){eFlip(false)};
+$('eCrop').onclick=function(){if(!E.cur)return;openCrop(eBase(),function(im){eSet(toCv(im),true)})};
+$('eReset').onclick=function(){if(E.orig)eSet(E.orig,true)};
+$('eUndo').onclick=function(){if(E.hist.length){E.redo.push(E.cur);eGo(E.hist.pop())}};
+$('eRedo').onclick=function(){if(E.redo.length){E.hist.push(E.cur);eGo(E.redo.pop())}};
+$('ew').oninput=function(){if($('elock').checked&&E.cur)$('eh').value=Math.round(this.value*E.cur.height/E.cur.width)};
+$('eh').oninput=function(){if($('elock').checked&&E.cur)$('ew').value=Math.round(this.value*E.cur.width/E.cur.height)};
+$('eRz').onclick=function(){var w=Math.round(+$('ew').value),h=Math.round(+$('eh').value);if(!(w>=1&&h>=1&&w<=10000&&h<=10000)){alert('Enter a width and height between 1 and 10000 px.');return}eOp(function(c){var o=newCv(w,h),x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);return o})};
+$('eRed').onclick=function(){E.red=!E.red;this.classList.toggle('pri',E.red);this.textContent=E.red?'Red-eye: click on an eye':'Red-eye fix';$('ev').style.cursor=E.red?'crosshair':''};
+$('ev').onclick=function(e){if(!E.red||!E.cur)return;var r=this.getBoundingClientRect(),cx=Math.round((e.clientX-r.left)/r.width*E.cur.width),cy=Math.round((e.clientY-r.top)/r.height*E.cur.height);eOp(function(c){var o=newCv(c.width,c.height);o.getContext('2d').drawImage(c,0,0);fixRed(o,cx,cy);return o})};
+$('eAuto').onclick=function(){var c=E.prev,d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,s=0,q=0,n=d.length/16;for(var i=0;i<d.length;i+=16){var l=.299*d[i]+.587*d[i+1]+.114*d[i+2];s+=l;q+=l*l}var m=s/n,sd=Math.sqrt(Math.max(1,q/n-m*m)),cl=function(v,a,b){return Math.min(b,Math.max(a,v))};$('eb').value=Math.round(cl(100*Math.pow(125/Math.max(m,20),.6),75,135));$('ec').value=Math.round(cl(100*Math.pow(58/sd,.5),85,125));$('es').value=105;eRender()};
+$('eZi').onclick=function(){E.zoom=Math.min(4,E.zoom*1.25);eRender()};$('eZo').onclick=function(){E.zoom=Math.max(.25,E.zoom/1.25);eRender()};$('eZf').onclick=function(){E.zoom=1;eRender()};
+$('eCmp').onpointerdown=function(){E.cmp=true;eRender()};$('eCmp').onpointerup=$('eCmp').onpointerleave=function(){if(E.cmp){E.cmp=false;eRender()}};
+$('eq').oninput=function(){$('eqv').textContent=this.value};
+$('edl').onclick=async function(){
+  var c=eBase(),f=$('efmt').value,t='image/'+(f==='jpg'?'jpeg':f),max=+$('ekb').value,b,note='';
+  if(f==='jpg')c=flat(c);
+  $('eout').textContent='Preparing file...';
+  if(f==='png')b=await blobOf(c,t);
+  else if(max>0){var r=await fitTarget(c,t,max,true);b=r.blob;if(r.cv.width!==c.width)note=' (resized to '+r.cv.width+'\u00d7'+r.cv.height+' px to fit the limit)';if(r.over)note+=' Could not reach the limit.'}
+  else b=await blobOf(c,t,$('eq').value/100);
+  $('eout').textContent='File size: '+kbs(b.size)+note;
+  save(b,'edited-photo.'+f);
+};
+// ===== Photo Print Layouts =====
+var PL=[],PS=null,PP=[210,297];
+function pthumbs(){$('pthumbs').innerHTML=PL.map(function(c,i){return '<span class="chip">Photo '+(i+1)+' <a data-pc="'+i+'" title="Crop">\u2702</a><a data-pd="'+i+'" title="Remove">\u2715</a></span>'}).join('')}
+$('pthumbs').onclick=function(e){var a=e.target.closest('a');if(!a)return;if(a.dataset.pc!==undefined){var i=+a.dataset.pc;openCrop(PL[i],function(im){PL[i]=toCv(im);pbuild()})}else{PL.splice(+a.dataset.pd,1);pthumbs();if(PL.length)pbuild();else{$('pSheet').hidden=true;$('pmk').disabled=true}}};
+pick($('pdrop'),$('pfile'),function(fs){Array.prototype.forEach.call(fs,function(f){readImg(f,function(im){PL.push(toCv(im));pthumbs();$('pmk').disabled=false;pbuild()})})});
+function pbuild(){
+  if(!PL.length)return;
+  var sz=$('psize').value==='custom'?[+$('pw').value||35,+$('ph').value||45]:$('psize').value.split(',').map(Number),pp=$('ppap').value.split(',').map(Number);
+  var m=mm(5),g=mm(Math.max(0,+$('pgap').value||0)),w=mm(sz[0]),h=mm(sz[1]),PW=mm(pp[0]),PH=mm(pp[1]);
+  var grid=function(cw,ch){return [Math.max(0,Math.floor((PW-2*m+g)/(cw+g))),Math.max(0,Math.floor((PH-2*m+g)/(ch+g)))]};
+  var a=grid(w,h),b=grid(h,w),rot=b[0]*b[1]>a[0]*a[1],cols=rot?b[0]:a[0],rows=rot?b[1]:a[1],cw=rot?h:w,ch=rot?w:h;
+  if(cols*rows<1){$('pinfo').textContent='This photo size does not fit on the selected paper.';PS=null;$('pSheet').hidden=true;['pjpg','ppdf','pprt'].forEach(function(i){$(i).disabled=true});return}
+  var total=cols*rows,want=Math.floor(+$('pcop').value)||0,n=want>0?Math.min(want,total):total;
+  var c=newCv(PW,PH),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);
+  var gw=cols*cw+(cols-1)*g,gh=rows*ch+(rows-1)*g,sx=Math.round((PW-gw)/2),sy=Math.round((PH-gh)/2);
+  var cells=PL.map(function(src){var t=newCv(w,h),q=t.getContext('2d');q.fillStyle='#fff';q.fillRect(0,0,w,h);q.imageSmoothingQuality='high';var k=$('pfit').value==='cover'?Math.max(w/src.width,h/src.height):Math.min(w/src.width,h/src.height);q.drawImage(src,(w-src.width*k)/2,(h-src.height*k)/2,src.width*k,src.height*k);return t});
+  for(var i=0;i<n;i++){
+    var X=sx+(i%cols)*(cw+g),Y=sy+Math.floor(i/cols)*(ch+g),t=cells[i%cells.length];
+    if(rot){x.save();x.translate(X+cw/2,Y+ch/2);x.rotate(-Math.PI/2);x.drawImage(t,-w/2,-h/2);x.restore()}else x.drawImage(t,X,Y);
+    if($('pcut').checked){x.strokeStyle='#999';x.lineWidth=2;x.strokeRect(X,Y,cw,ch)}
+  }
+  PS=c;PP=pp;var im=$('pSheet');im.src=c.toDataURL('image/jpeg',.9);im.hidden=false;
+  ['pjpg','ppdf','pprt'].forEach(function(i){$(i).disabled=false});
+  $('pinfo').textContent=n+' photo'+(n>1?'s':'')+' ('+sz[0]+'\u00d7'+sz[1]+' mm) on '+$('ppap').selectedOptions[0].text+(rot?', rotated to fit more':'')+'. When printing, choose "Actual size / 100%".';
+}
+$('pmk').onclick=pbuild;
+['psize','pw','ph','ppap','pgap','pcop','pfit','pcut'].forEach(function(i){$(i).oninput=function(){$('pcust').hidden=$('psize').value!=='custom';pbuild()}});
+$('pjpg').onclick=function(){if(PS)PS.toBlob(function(b){save(b,'photo-sheet.jpg')},'image/jpeg',.95)};
+$('ppdf').onclick=function(){if(PS)dlPdf(PS,PP,'photo-sheet.pdf')};
+$('pprt').onclick=function(){try{window.print()}catch(e){alert('Print could not open here. Download the PDF and print it instead.')}};
+// ===== Form Photo & Signature =====
+var F={src:null,orig:null,out:null};
+function trimInk(c){var x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data,x0=c.width,y0=c.height,x1=-1,y1=-1;for(var y=0;y<c.height;y++)for(var xx=0;xx<c.width;xx++){var i=(y*c.width+xx)*4;if(d[i+3]>20&&.299*d[i]+.587*d[i+1]+.114*d[i+2]<190){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<0)return c;var p=Math.round(Math.max(x1-x0,y1-y0)*.04)+2;x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(c.width-1,x1+p);y1=Math.min(c.height-1,y1+p);
+  var o=newCv(x1-x0+1,y1-y0+1);o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);return o}
+function whiten(c){var o=flat(c),x=o.getContext('2d'),d=x.getImageData(0,0,o.width,o.height),p=d.data;for(var i=0;i<p.length;i+=4){var y=.299*p[i]+.587*p[i+1]+.114*p[i+2];if(y>165){p[i]=p[i+1]=p[i+2]=255}else{p[i]*=.8;p[i+1]*=.8;p[i+2]*=.8}}x.putImageData(d,0,0);return o}
+function fSpec(){var v=$('fpre').value;if(v==='custom')return [Math.max(10,+$('fw').value||200),Math.max(10,+$('fh').value||230),Math.max(5,+$('fkb').value||50),$('fkind').value==='s'];var a=v.split(',');return [+a[0],+a[1],+a[2],a[3]==='s']}
+async function fRun(){
+  if(!F.src)return;$('fres').textContent='Processing...';var sp=fSpec(),w=sp[0],h=sp[1],lim=sp[2],sig=sp[3],c=F.src;
+  $('fsig').hidden=!sig;
+  if(sig&&$('ftrim').checked)c=trimInk(flat(c));
+  if(sig&&$('fclean').checked)c=whiten(c);
+  var o=newCv(w,h),x=o.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';
+  var k=$('ffit').value==='cover'?Math.max(w/c.width,h/c.height):Math.min(w/c.width,h/c.height);
+  x.drawImage(c,(w-c.width*k)/2,(h-c.height*k)/2,c.width*k,c.height*k);
+  var r=await fitTarget(o,'image/jpeg',lim,false);F.out=r.blob;
+  var pv=$('fprev');pv.width=w;pv.height=h;pv.getContext('2d').drawImage(o,0,0);pv.style.width=Math.min(320,Math.max(w,180))+'px';
+  $('fres').textContent=w+' \u00d7 '+h+' px, '+kbs(r.blob.size)+(r.over?' \u2013 above the '+lim+' KB limit even at the lowest quality. Try a smaller size.':' \u2013 within the '+lim+' KB limit \u2713');
+  $('fdl').disabled=false;
+}
+pick($('fdrop'),$('ffile'),function(f){if(!f[0])return;readImg(f[0],function(im){F.orig=F.src=toCv(im);['fcrop','forig'].forEach(function(i){$(i).disabled=false});$('fdrop').innerHTML='File loaded \u2713<br><span class="hint">Click to choose another file</span>';fRun()})});
+$('fcrop').onclick=function(){if(F.src)openCrop(F.src,function(im){F.src=toCv(im);fRun()})};
+$('forig').onclick=function(){if(F.orig){F.src=F.orig;fRun()}};
+['fpre','fw','fh','fkb','fkind','ffit','ftrim','fclean'].forEach(function(i){$(i).oninput=function(){$('fcust').hidden=$('fpre').value!=='custom';fRun()}});
+$('fdl').onclick=function(){if(F.out)save(F.out,(fSpec()[3]?'signature':'photo')+'.jpg')};
+// ===== Image Info & DPI =====
+function readDpi(buf){
+  var v=new DataView(buf);
+  try{
+    if(v.getUint16(0)===0xFFD8&&v.getUint16(2)===0xFFE0&&v.getUint32(6)===0x4A464946){var u=v.getUint8(13),xd=v.getUint16(14);if(u===1)return xd;if(u===2)return Math.round(xd*2.54)}
+    if(v.getUint32(0)===0x89504E47){var p=8;while(p+12<v.byteLength){var len=v.getUint32(p),ty=v.getUint32(p+4);if(ty===0x70485973){var ppu=v.getUint32(p+8),un=v.getUint8(p+16);if(un===1)return Math.round(ppu*.0254)}p+=12+len}}
+  }catch(e){}
+  return null;
+}
+var INFO=null;
+function showInfo(){
+  if(!INFO)return;var w=INFO.w,h=INFO.h,cm=+$('ipw').value||10,eff=Math.round(w/(cm/2.54)),verdict=eff>=300?'Excellent':eff>=200?'Good':eff>=150?'Acceptable for photos':'Low, may look blurry';
+  var row=function(a,b){return '<tr><td>'+a+'</td><td>'+b+'</td></tr>'};
+  var pr=function(d){return (w/d).toFixed(1)+' \u00d7 '+(h/d).toFixed(1)+' in ('+(w/d*2.54).toFixed(1)+' \u00d7 '+(h/d*2.54).toFixed(1)+' cm)'};
+  $('itab').className='';
+  $('itab').innerHTML='<table>'+row('File name',esc(INFO.name))+row('Type',esc(INFO.type||'unknown'))+row('File size',kbs(INFO.size)+' ('+INFO.size.toLocaleString()+' bytes)')+row('Dimensions',w+' \u00d7 '+h+' px')+row('Megapixels',(w*h/1e6).toFixed(2)+' MP')+row('Embedded DPI',INFO.dpi?INFO.dpi+' DPI':'Not stored in the file (JPG / PNG only)')+row('Best print size at 300 DPI',pr(300))+row('At 200 DPI',pr(200))+row('At 150 DPI',pr(150))+row('Effective DPI at '+cm+' cm width','<b>'+eff+' DPI</b> \u2013 '+verdict)+'</table>';
+}
+pick($('idrop'),$('ifile'),function(f){var fl=f[0];if(!fl)return;readImg(fl,function(im){var r=new FileReader();r.onload=function(){INFO={name:fl.name,type:fl.type,size:fl.size,w:im.naturalWidth,h:im.naturalHeight,dpi:readDpi(r.result)};showInfo()};r.readAsArrayBuffer(fl)})});
+$('ipw').oninput=showInfo;
+
+go('dash');
+function msg(t){$('aiMsg').textContent=t}
+$('autoEnh').onclick=function(){
+  if(!S.img)return;
+  var c=document.createElement('canvas'),iw=S.img.naturalWidth,ih=S.img.naturalHeight,k=Math.min(1,96/Math.max(iw,ih));
+  c.width=Math.max(1,Math.round(iw*k));c.height=Math.max(1,Math.round(ih*k));
+  var x=c.getContext('2d');x.drawImage(S.img,0,0,c.width,c.height);
+  var cx=Math.round(c.width*.25),cy=Math.round(c.height*.2),cw=Math.max(1,Math.round(c.width*.5)),ch=Math.max(1,Math.round(c.height*.6));
+  var d=x.getImageData(cx,cy,cw,ch).data,n=d.length/4,sum=0,sq=0;
+  for(var i=0;i<d.length;i+=4){var l=.299*d[i]+.587*d[i+1]+.114*d[i+2];sum+=l;sq+=l*l}
+  var m=sum/n,sd=Math.sqrt(Math.max(1,sq/n-m*m));
+  var cl=function(v,a,b){return Math.min(b,Math.max(a,v))};
+  $('bri').value=Math.round(cl(100*Math.pow(125/Math.max(m,20),.6),75,135));
+  $('con').value=Math.round(cl(100*Math.pow(58/sd,.5),85,125));
+  $('sat').value=105;$('bw').checked=false;render();
+  msg('Auto enhance applied. Fine-tune with the sliders if needed.');
+};
+$('autoFace').onclick=function(){
+  if(!S.img)return;
+  if(!('FaceDetector' in window)){msg('Face detection is not available in this browser. Try Chrome (Android or desktop), or position the photo manually.');return}
+  msg('Detecting face...');
+  var fd;try{fd=new FaceDetector({fastMode:true,maxDetectedFaces:3})}catch(e){msg('Face detection could not start. Please adjust manually.');return}
+  fd.detect(S.img).then(function(fs){
+    if(!fs.length){msg('No face found. Try a clear, front-facing photo or adjust manually.');return}
+    var f=fs.reduce(function(a,b){return b.boundingBox.width*b.boundingBox.height>a.boundingBox.width*a.boundingBox.height?b:a}).boundingBox;
+    var p=px(),W=p[0],H=p[1],iw=S.img.naturalWidth,ih=S.img.naturalHeight;
+    S.quarter=0;S.flip=1;$('angle').value=0;
+    var base=Math.max(W/iw,H/ih),sc=Math.min(4,Math.max(1,.62*H/(f.height*1.4)/base))*base;
+    S.zoom=sc/base;$('zoom').value=S.zoom;
+    var fx=f.x+f.width/2,fy=f.y+f.height/2;
+    var ox=-sc*(fx-iw/2)/W,oy=(-.04*H-sc*(fy-ih/2))/H;
+    var mx=Math.max(0,(sc*iw-W)/2)/W,my=Math.max(0,(sc*ih-H)/2)/H;
+    S.ox=Math.min(mx,Math.max(-mx,ox));S.oy=Math.min(my,Math.max(-my,oy));
+    render();msg(fs.length>1?'Several faces found; the largest was centred. Please check the result.':'Face centred. Please verify against the guide.');
+  }).catch(function(){msg('Face detection failed. Please adjust manually.')});
+};
+render();
+})();
+</script>
+</body>
+</html>
